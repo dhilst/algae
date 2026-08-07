@@ -28,10 +28,16 @@ like — the *and*-introduction from :doc:`backward-reasoning`:
      ⊢ A ∧ B;
    proof
      by and_intro(A, B) cases
-       case ⊢ A; by x; qed;
-       case ⊢ B; by y; qed;
+       case x := A, y := B ⊢ A; by x; qed;
+       case x := A, y := B ⊢ B; by y; qed;
      qed;
    qed;
+
+Note the shape of each ``case``: it restates the hypotheses it inherits
+(``x := A, y := B``) before its ``⊢``. Every ``case`` and every ``then`` states its
+context in full — Algae does no implicit weakening, so an assumption you don't
+carry forward is one you discarded. Expect to write your lemma parameters out again
+in each branch of the exercises below.
 
 Now the techniques.
 
@@ -62,7 +68,7 @@ axiom or an assumption ``by h``) closes a goal outright.
       wip;
 
    .. hint:: ``or_intro_left(A, B)`` proves ``A ∨ B`` from ``⊢ A`` — one premise,
-      so ``then ⊢ A;``, closed ``by x``.
+      so ``then x := A ⊢ A;``, closed ``by x``.
 
    **1b.** Same, but the *right* injection: from a proof of ``B``, build ``A ∨ B``.
 
@@ -80,8 +86,8 @@ axiom or an assumption ``by h``) closes a goal outright.
         by wip(?goal);
       wip;
 
-   .. hint:: ``or_intro_right(A, B)`` proves ``A ∨ B`` from ``⊢ B``. ``then ⊢ B;``
-      then ``by y``.
+   .. hint:: ``or_intro_right(A, B)`` proves ``A ∨ B`` from ``⊢ B``.
+      ``then y := B ⊢ B;`` then ``by y``.
 
    **1c.** Take a conjunction apart: from a proof of ``A ∧ B``, get ``A``.
 
@@ -100,7 +106,7 @@ axiom or an assumption ``by h``) closes a goal outright.
       wip;
 
    .. hint:: ``and_left(A, B)`` concludes ``⊢ A`` from its one premise ``⊢ A ∧ B``.
-      ``then ⊢ A ∧ B;`` and close ``by h``.
+      ``then h := A ∧ B ⊢ A ∧ B;`` and close ``by h``.
 
 2. Conditional proof (implication)
 ==================================
@@ -147,8 +153,8 @@ named hypothesis after its premise ``P := P ⊢ Q``.
         by wip(?goal);
       wip;
 
-   .. hint:: ``implication_intro(A, B) then P := A ⊢ B;`` — ignore ``P`` and close
-      ``by q``.
+   .. hint:: ``implication_intro(A, B) then q := B, P := A ⊢ B;`` — ignore ``P``
+      and close ``by q``.
 
    **2c.** Prove ``(A ∧ B) ⇒ A`` — assume the conjunction, then project.
 
@@ -173,7 +179,7 @@ named hypothesis after its premise ``P := P ⊢ Q``.
       wip;
 
    .. hint:: ``implication_intro(A ∧ B, A) then P := A ∧ B ⊢ A;`` then
-      ``by and_left(A, B) then ⊢ A ∧ B; by P;``.
+      ``by and_left(A, B) then P := A ∧ B ⊢ A ∧ B; by P;``.
 
 3. Proof by cases
 =================
@@ -315,7 +321,7 @@ all (the principle of explosion).
         by wip(?goal);
       wip;
 
-   .. hint:: ``negation_intro(A) then P := A ⊢ False;`` then run
+   .. hint:: ``negation_intro(A) then f := A ⇒ False, P := A ⊢ False;`` then run
       ``implication_elim(A, False)`` against ``f`` and ``P``.
 
    **5b.** Explosion: from a proof of ``A`` and a proof of ``¬A``, prove any ``C``.
@@ -341,8 +347,9 @@ all (the principle of explosion).
         by wip(?goal);
       wip;
 
-   .. hint:: ``false_elim(C) then ⊢ False;`` reduces the goal to ``False``, which
-      ``negation_elim(A)`` produces from ``x`` and ``nx`` (two ``cases``).
+   .. hint:: ``false_elim(C) then x := A, nx := ¬A ⊢ False;`` reduces the goal to
+      ``False``, which ``negation_elim(A)`` produces from ``x`` and ``nx`` (two
+      ``cases``).
 
    **5c.** Prove ``¬¬A`` from ``A``.
 
@@ -367,8 +374,9 @@ all (the principle of explosion).
         by wip(?goal);
       wip;
 
-   .. hint:: ``negation_intro(¬A) then P := ¬A ⊢ False;`` — now you hold ``P : ¬A``
-      and ``x : A``, a contradiction, so ``negation_elim(A)`` gives ``False``.
+   .. hint:: ``negation_intro(¬A) then x := A, P := ¬A ⊢ False;`` — now you hold
+      ``P : ¬A`` and ``x : A``, a contradiction, so ``negation_elim(A)`` gives
+      ``False``.
 
 5. Proof by contrapositive
 ==========================
@@ -404,8 +412,8 @@ the single premise ``¬Q ⇒ ¬P``.
         by wip(?goal);
       wip;
 
-   .. hint:: ``by contrapositive(A, B) then ⊢ ¬B ⇒ ¬A; by nn;`` — the rule turns
-      the goal straight into the hypothesis you hold.
+   .. hint:: ``by contrapositive(A, B) then nn := ¬B ⇒ ¬A ⊢ ¬B ⇒ ¬A; by nn;`` —
+      the rule turns the goal straight into the hypothesis you hold.
 
    **6b.** The mirror: from ``¬A ⇒ ¬B``, prove ``B ⇒ A``.
 
@@ -423,8 +431,8 @@ the single premise ``¬Q ⇒ ¬P``.
         by wip(?goal);
       wip;
 
-   .. hint:: ``by contrapositive(B, A) then ⊢ ¬A ⇒ ¬B; by nn;`` — mind the order:
-      the goal is ``B ⇒ A``, so ``P = B`` and ``Q = A``.
+   .. hint:: ``by contrapositive(B, A) then nn := ¬A ⇒ ¬B ⊢ ¬A ⇒ ¬B; by nn;`` —
+      mind the order: the goal is ``B ⇒ A``, so ``P = B`` and ``Q = A``.
 
    **6c.** Prove ``A ⇒ A`` the long way round — via its contrapositive.
 
@@ -505,7 +513,8 @@ all.
         by wip(?goal);
       wip;
 
-   .. hint:: ``forall_elim(T, P, a) then ⊢ ∀ (y : T) st P(y); by all;``.
+   .. hint:: ``forall_elim(T, P, a)``, then restate ``all`` in the continuation —
+      ``then all := ∀ (y : T) st P(y) ⊢ ∀ (y : T) st P(y);`` — and close ``by all``.
 
    **7c.** From ``∀ x. P(x)`` and ``∀ x. Q(x)``, prove ``∀ x. P(x) ∧ Q(x)``.
 
@@ -569,8 +578,8 @@ the single goal ``P(a)``.
         by wip(?goal);
       wip;
 
-   .. hint:: ``exists_intro(T, P, a) then ⊢ P(a); by pa;`` — you offered ``a`` as
-      the witness, so the leftover goal is ``P`` at ``a``.
+   .. hint:: ``exists_intro(T, P, a) then pa := P(a) ⊢ P(a); by pa;`` — you offered
+      ``a`` as the witness, so the leftover goal is ``P`` at ``a``.
 
    **8b.** Something exists that equals ``a``: prove ``∃ x. x = a``.
 
@@ -655,8 +664,9 @@ must not mention ``a``, since you don't get to know which witness you were hande
       wip;
 
    .. hint:: ``exists_elim(T, P, ∃ (x : T) st P(x)) cases`` — feed ``ex`` for the
-      existential, then in the witness branch ``x : T; witness := P(x)`` rebuild
-      with ``exists_intro(T, P, x) then ⊢ P(x); by witness;``.
+      existential, then in the witness branch (context ``ex := ∃ (x : T) st P(x),
+      x : T, witness := P(x)``) rebuild with ``exists_intro(T, P, x)``, carrying
+      that same context into the ``then`` and closing ``by witness``.
 
    **9b.** Flip an existential equation: from ``∃ x. x = a``, prove ``∃ y. a = y``.
 
@@ -691,8 +701,9 @@ must not mention ``a``, since you don't get to know which witness you were hande
 
    .. hint:: Open ``ex`` with ``exists_elim``; in the witness branch you hold
       ``witness := x = a``. Offer ``x`` as the new witness
-      (``exists_intro(T, λ (y : T) st a = y, x) then ⊢ a = x;``) and flip with
-      ``symmetry(T, x, a) then ⊢ x = a; by witness;``.
+      (``exists_intro(T, λ (y : T) st a = y, x)``, leaving ``a = x``) and flip with
+      ``symmetry(T, x, a)``, leaving ``x = a``, closed ``by witness``. Both
+      ``then`` s carry the branch context ``ex := …, x : T, witness := x = a``.
 
    **9c.** Discharge under a universal: from ``∃ x. P(x)`` and
    ``∀ x. P(x) ⇒ R``, prove ``R``.
@@ -814,7 +825,7 @@ form ``x = x``.
       wip;
 
    .. hint:: ``symmetry(Nat, a, b)`` concludes ``b = a`` from ``⊢ a = b``:
-      ``then ⊢ a = b; by h;``.
+      ``then h := a = b ⊢ a = b; by h;``.
 
 That's the toolbox. Almost every proof in the standard library — and every
 monster in the Dungeon Proof Crawler — is these moves, combined. When a goal

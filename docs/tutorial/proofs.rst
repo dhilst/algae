@@ -65,8 +65,14 @@ step is matching against:
      ⊢ B ∧ A;
    proof
      by and_intro(B, A) cases
-       case ⊢ B; by and_right(A, B) then ⊢ A ∧ B; by both; qed;
-       case ⊢ A; by and_left(A, B)  then ⊢ A ∧ B; by both; qed;
+       case both := A ∧ B ⊢ B;
+         by and_right(A, B) then both := A ∧ B ⊢ A ∧ B;
+         by both;
+       qed;
+       case both := A ∧ B ⊢ A;
+         by and_left(A, B) then both := A ∧ B ⊢ A ∧ B;
+         by both;
+       qed;
      qed;
    qed;
 
@@ -77,13 +83,20 @@ Follow the dominoes:
   premises, so the line **forks** into ``⊢ B`` and ``⊢ A`` — hence ``cases``.
 - **Left branch, ``⊢ B``.** Lay ``and_right`` (conclusion ``⊢ Q``, matched with
   ``Q = B``). Its single premise is ``⊢ A ∧ B``, so we extend with
-  ``then ⊢ A ∧ B;`` — and cap that end with our assumption, ``by both``.
+  ``then … ⊢ A ∧ B;`` — and cap that end with our assumption, ``by both``.
 - **Right branch, ``⊢ A``.** Symmetric: ``and_left`` (conclusion ``⊢ P``, with
   ``P = A``) leaves ``⊢ A ∧ B``, capped again ``by both``.
 
 Both branches capped, both ``cases`` closed, ``qed``. Notice how ``both := A ∧ B``
 — the whole conjunction we were handed — caps *both* branches; it's evidence we
 can cite as many times as we like.
+
+Notice also that every ``case`` and every ``then`` writes ``both := A ∧ B`` out
+again before its ``⊢``. A branch or a continuation states its context **in full**:
+Algae does no implicit weakening, so a hypothesis you don't restate is one you have
+thrown away, and the checker says so — ``assumption `both` was discarded``. It's
+extra typing, but it's the same bargain as the rest of the language: what a step
+may cite is written down where you can see it.
 
 Draw the same proof as a tree and its shape jumps out — the goal at the root,
 each ``by`` a node that hangs its subgoals below, and every leaf an assumption
@@ -172,5 +185,5 @@ correct only when every domino lines up under those two checks, all the way down
    .. hint::
 
       ``or_intro_left(A, B)`` matches ``⊢ A ∨ B`` and leaves the one premise
-      ``⊢ A``. Drop the ``?``, continue ``then ⊢ A;``, close ``by x;``, and make
-      the terminator ``qed``.
+      ``⊢ A``. Drop the ``?``, continue ``then x := A ⊢ A;`` (carrying ``x``
+      forward), close ``by x;``, and make the terminator ``qed``.

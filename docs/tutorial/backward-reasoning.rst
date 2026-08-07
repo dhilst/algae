@@ -57,8 +57,8 @@ applies it sit side by side:
      ⊢ A ∧ B;
    proof
      by and_intro(A, B) cases
-       case ⊢ A; by x; qed;
-       case ⊢ B; by y; qed;
+       case x := A, y := B ⊢ A; by x; qed;
+       case x := A, y := B ⊢ B; by y; qed;
      qed;
    qed;
 
@@ -70,8 +70,12 @@ Press **Check ▶**. Now let's read it as backward reasoning:
 - ``and_intro`` has **two** premises (``⊢ P`` and ``⊢ Q``), so applying it leaves
   **two** subgoals: ``⊢ A`` and ``⊢ B``. Two goals means we branch — ``cases`` —
   with one ``case`` per subgoal.
-- The first ``case ⊢ A;`` is discharged ``by x`` — our assumption ``x := A`` is
-  exactly a proof of ``A``, a premise-free fact, so it **closes** the goal. Its
+- Each ``case`` restates the assumptions it inherits — ``x := A, y := B`` — before
+  its ``⊢``. A branch states its context in full; Algae does no implicit
+  weakening, so an assumption you leave out is one you discarded, and the checker
+  rejects the branch.
+- The first case's goal ``⊢ A`` is discharged ``by x`` — our assumption ``x := A``
+  is exactly a proof of ``A``, a premise-free fact, so it **closes** the goal. Its
   little block ends with ``qed``. Likewise ``⊢ B`` closes ``by y``.
 - With both branches closed, the outer ``cases`` is done, and the proof closes
   with ``qed``.
@@ -84,10 +88,12 @@ Four keywords carry every proof:
 - **``by <rule>(args)``** applies a rule (or axiom, or an assumption). The
   arguments fill the rule's parameters; the *goal itself is never passed* — it's
   matched against the rule's conclusion.
-- **``then <goal>;``** continues after a step that left **one** subgoal. You
-  restate that subgoal and keep going in the same block — no nesting.
+- **``then <context> ⊢ <goal>;``** continues after a step that left **one**
+  subgoal. You restate that subgoal — context and all — and keep going in the same
+  block, no nesting. Drop the context only when there is nothing to carry.
 - **``cases … case … case …``** branches after a step that left **several**
-  subgoals: one ``case`` per branch, each its own little ``proof … qed``.
+  subgoals: one ``case`` per branch, each restating its context and each its own
+  little ``proof … qed``.
 - **``qed``** closes a finished block; **``wip``** (work-in-progress) closes a
   block you haven't finished — the proof still checks, but as *in progress*.
 
@@ -126,5 +132,6 @@ Four keywords carry every proof:
 
       ``and_left(A, B)`` matches the goal ``⊢ A`` (the rule's conclusion is
       ``⊢ P`` with ``P = A``), and its one premise ``⊢ A ∧ B`` is what the ``?``
-      report shows you. Drop the ``?``, continue ``then ⊢ A ∧ B;``, close it
-      ``by h;``, and turn the block's ``wip`` into ``qed``.
+      report shows you. Drop the ``?``, continue ``then h := A ∧ B ⊢ A ∧ B;`` —
+      carrying ``h`` forward — close it ``by h;``, and turn the block's ``wip``
+      into ``qed``.
