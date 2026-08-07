@@ -29,10 +29,16 @@ and a proof of ``B`` and hands back ``A ∧ B`` — two premises, so we branch w
      ⊢ A ∧ B;
    proof
      by and_intro(A, B) cases
-       case ⊢ A; by x; qed;
-       case ⊢ B; by y; qed;
+       case x := A, y := B ⊢ A; by x; qed;
+       case x := A, y := B ⊢ B; by y; qed;
      qed;
    qed;
+
+Each ``case`` restates the hypotheses it inherits — ``x := A, y := B`` — before its
+``⊢``. Algae does no implicit weakening: a branch that silently dropped an
+assumption would be rejected with ``assumption `x` was discarded``. Restating them
+is also what makes a branch readable on its own: everything it may cite is written
+right there.
 
 To *use* a conjunction, take it apart. ``and_left`` turns ``A ∧ B`` back into ``A``
 (and ``and_right`` into ``B``). One premise — the conjunction — so we continue with
@@ -45,12 +51,13 @@ To *use* a conjunction, take it apart. ``and_left`` turns ``A ∧ B`` back into 
    lemma just_left(A B : Prop, both := A ∧ B)
      ⊢ A;
    proof
-     by and_left(A, B) then ⊢ A ∧ B; by both;
+     by and_left(A, B) then both := A ∧ B ⊢ A ∧ B; by both;
    qed;
 
 Notice the rhythm: ``by and_left(A, B)`` says "I'm going to get ``A`` out of the
 conjunction ``A ∧ B``," and the ``then`` goal is the whole conjunction you now owe a
-proof of — which ``both`` supplies.
+proof of — which ``both`` supplies. A ``then`` carries its context the same way a
+``case`` does, which is why ``both := A ∧ B`` is repeated before the ``⊢``.
 
 .. admonition:: Your turn
    :class: tip
@@ -72,6 +79,8 @@ proof of — which ``both`` supplies.
       ``and_intro(B, A)`` splits the goal into ``⊢ B`` and ``⊢ A`` — two goals, so
       ``cases``. Get the ``B`` half with ``and_right(A, B)`` and the ``A`` half with
       ``and_left(A, B)``, each ``then``-ing on ``A ∧ B`` and closing ``by both``.
+      Remember to restate ``both := A ∧ B`` in every ``case`` and ``then`` context —
+      that's the hypothesis each branch closes with.
 
 Disjunction: ``∨``
 ==================
@@ -86,7 +95,7 @@ from ``A`` (and ``or_intro_right`` from ``B``) — a single premise, so ``then``
    lemma pick_left(A B : Prop, x := A)
      ⊢ A ∨ B;
    proof
-     by or_intro_left(A, B) then ⊢ A; by x;
+     by or_intro_left(A, B) then x := A ⊢ A; by x;
    qed;
 
 *Using* a disjunction is the interesting one, because you don't know which side
@@ -102,9 +111,17 @@ three ``case`` s. Here's disjunction's own commutativity:
      ⊢ B ∨ A;
    proof
      by or_elim(A, B, B ∨ A) cases
-       case ⊢ A ∨ B; by d; qed;
-       case P := A ⊢ B ∨ A; by or_intro_right(B, A) then ⊢ A; by P; qed;
-       case Q := B ⊢ B ∨ A; by or_intro_left(B, A) then ⊢ B; by Q; qed;
+       case d := A ∨ B ⊢ A ∨ B;
+         by d;
+       qed;
+       case d := A ∨ B, P := A ⊢ B ∨ A;
+         by or_intro_right(B, A) then d := A ∨ B, P := A ⊢ A;
+         by P;
+       qed;
+       case d := A ∨ B, Q := B ⊢ B ∨ A;
+         by or_intro_left(B, A) then d := A ∨ B, Q := B ⊢ B;
+         by Q;
+       qed;
      qed;
    qed;
 
@@ -112,7 +129,9 @@ Two new things here. First, where do ``P`` and ``Q`` come from? **A rule that le
 you assume something names the assumption after its own premise.** In |core.alg|,
 ``or_elim`` 's branches are written ``P := P ⊢ R`` and ``Q := Q ⊢ R``, so inside the
 left branch your new hypothesis is called ``P`` and in the right branch it's ``Q``.
-You discharge it exactly like a lemma parameter — ``by P``. Second, the branches
+You discharge it exactly like a lemma parameter — ``by P``. Note how each context
+lists *both* the inherited ``d`` and the branch's own new hypothesis: a branch's
+context is the whole context, not just what the rule added. Second, the branches
 *build* the flipped disjunction with the intro rules we just met.
 
 .. admonition:: Your turn
@@ -133,7 +152,8 @@ You discharge it exactly like a lemma parameter — ``by P``. Second, the branch
    .. hint::
 
       ``or_intro_right(A, B)`` proves ``A ∨ B`` from ``⊢ B`` — the *right* side. One
-      premise means ``then ⊢ B;``, and you already hold a proof of ``B``: ``by y``.
+      premise means ``then y := B ⊢ B;`` (carry ``y`` along), and you already hold a
+      proof of ``B``: ``by y``.
 
 Implication: ``⇒``
 ==================
@@ -165,8 +185,8 @@ discharged from assumptions we were handed:
      ⊢ B;
    proof
      by implication_elim(A, B) cases
-       case ⊢ A ⇒ B; by f; qed;
-       case ⊢ A; by x; qed;
+       case f := A ⇒ B, x := A ⊢ A ⇒ B; by f; qed;
+       case f := A ⇒ B, x := A ⊢ A; by x; qed;
      qed;
    qed;
 
@@ -185,10 +205,10 @@ to reach ``False``:
    lemma neg_from_imp(A : Prop, f := A ⇒ False)
      ⊢ ¬A;
    proof
-     by negation_intro(A) then P := A ⊢ False;
+     by negation_intro(A) then f := A ⇒ False, P := A ⊢ False;
      by implication_elim(A, False) cases
-       case ⊢ A ⇒ False; by f; qed;
-       case ⊢ A; by P; qed;
+       case f := A ⇒ False, P := A ⊢ A ⇒ False; by f; qed;
+       case f := A ⇒ False, P := A ⊢ A; by P; qed;
      qed;
    qed;
 
@@ -202,7 +222,7 @@ proposition at all (the principle of explosion):
    lemma explosion(A : Prop, bad := False)
      ⊢ A;
    proof
-     by false_elim(A) then ⊢ False; by bad;
+     by false_elim(A) then bad := False ⊢ False; by bad;
    qed;
 
 The rule that *produces* ``False`` is ``negation_elim``: from ``A`` and ``¬A`` — a
@@ -227,9 +247,10 @@ contradiction — it derives ``False`` (two premises, ``cases``). Chain it into
 
    .. hint::
 
-      Start with ``by false_elim(C) then ⊢ False;`` — now you only owe ``False``.
-      Reach it with ``negation_elim(A)``, whose two ``cases`` are ``⊢ A`` (close
-      ``by x``) and ``⊢ ¬A`` (close ``by nx``).
+      Start with ``by false_elim(C) then x := A, nx := ¬A ⊢ False;`` — now you only
+      owe ``False``. Reach it with ``negation_elim(A)``, whose two ``cases`` are
+      ``⊢ A`` (close ``by x``) and ``⊢ ¬A`` (close ``by nx``) — each ``case`` carrying
+      ``x := A, nx := ¬A`` in its context.
 
 With the connectives in hand, the only thing left in ``core`` is the quantifiers —
 and they're next.

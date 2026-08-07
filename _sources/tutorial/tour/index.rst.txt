@@ -35,8 +35,12 @@ premises decides the shape of the step (you saw this in :doc:`../backward-reason
 
 - **zero premises** — the rule closes the goal outright (``by refl(Nat, n);``).
 - **one premise** — continue in the same block with ``then`` (``by symmetry(…)
-  then ⊢ …; by …``).
+  then <context> ⊢ …; by …``).
 - **two or more** — branch with ``cases``, one ``case`` per premise.
+
+Both continuations restate the **context** before the ``⊢``, not just the goal:
+Algae does no implicit weakening, so any hypothesis you still want to cite has to
+be carried forward by hand. Only an empty context may be left off.
 
 The arguments in ``by rule(args)`` fill the rule's *parameters* — the ``P``, ``Q``,
 ``T``, ``x`` … — and are matched and typechecked just like operator arguments. When

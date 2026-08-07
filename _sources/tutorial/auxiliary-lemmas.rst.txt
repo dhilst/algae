@@ -28,8 +28,14 @@ Here's a small helper — conjunction is commutative — and a second lemma that
      ⊢ B ∧ A;
    proof
      by and_intro(B, A) cases
-       case ⊢ B; by and_right(A, B) then ⊢ A ∧ B; by both; qed;
-       case ⊢ A; by and_left(A, B) then ⊢ A ∧ B; by both; qed;
+       case both := A ∧ B ⊢ B;
+         by and_right(A, B) then both := A ∧ B ⊢ A ∧ B;
+         by both;
+       qed;
+       case both := A ∧ B ⊢ A;
+         by and_left(A, B) then both := A ∧ B ⊢ A ∧ B;
+         by both;
+       qed;
      qed;
    qed;
 
@@ -97,9 +103,17 @@ module's harder theorems lean on the simpler lemmas below them.
         ⊢ B ∨ A;
       proof
         by or_elim(A, B, B ∨ A) cases
-          case ⊢ A ∨ B; by d; qed;
-          case P := A ⊢ B ∨ A; by or_intro_right(B, A) then ⊢ A; by P; qed;
-          case Q := B ⊢ B ∨ A; by or_intro_left(B, A) then ⊢ B; by Q; qed;
+          case d := A ∨ B ⊢ A ∨ B;
+            by d;
+          qed;
+          case d := A ∨ B, P := A ⊢ B ∨ A;
+            by or_intro_right(B, A) then d := A ∨ B, P := A ⊢ A;
+            by P;
+          qed;
+          case d := A ∨ B, Q := B ⊢ B ∨ A;
+            by or_intro_left(B, A) then d := A ∨ B, Q := B ⊢ B;
+            by Q;
+          qed;
         qed;
       qed;
 

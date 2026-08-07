@@ -276,12 +276,17 @@ and a proof of <code class="docutils literal notranslate"><span class="pre">B</s
   <span class="o">⊢</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">;</span>
 <span class="k">proof</span>
   <span class="k">by</span> <span class="n">and_intro</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="k">cases</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">x</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">y</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">x</span> <span class="o">:=</span> <span class="n">A</span><span class="p">,</span> <span class="n">y</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">x</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">x</span> <span class="o">:=</span> <span class="n">A</span><span class="p">,</span> <span class="n">y</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">y</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
   <span class="k">qed</span><span class="p">;</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
 </div>
+<p>Each <code class="docutils literal notranslate"><span class="pre">case</span></code> restates the hypotheses it inherits — <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">:=</span> <span class="pre">A,</span> <span class="pre">y</span> <span class="pre">:=</span> <span class="pre">B</span></code> — before its
+<code class="docutils literal notranslate"><span class="pre">⊢</span></code>. Algae does no implicit weakening: a branch that silently dropped an
+assumption would be rejected with <code class="docutils literal notranslate"><span class="pre">assumption</span> <span class="pre">`x`</span> <span class="pre">was</span> <span class="pre">discarded</span></code>. Restating them
+is also what makes a branch readable on its own: everything it may cite is written
+right there.</p>
 <p>To <em>use</em> a conjunction, take it apart. <code class="docutils literal notranslate"><span class="pre">and_left</span></code> turns <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code> back into <code class="docutils literal notranslate"><span class="pre">A</span></code>
 (and <code class="docutils literal notranslate"><span class="pre">and_right</span></code> into <code class="docutils literal notranslate"><span class="pre">B</span></code>). One premise — the conjunction — so we continue with
 <code class="docutils literal notranslate"><span class="pre">then</span></code>, and discharge it with the <code class="docutils literal notranslate"><span class="pre">both</span></code> we were handed:</p>
@@ -290,13 +295,14 @@ and a proof of <code class="docutils literal notranslate"><span class="pre">B</s
 <span class="k">lemma</span> <span class="n">just_left</span><span class="p">(</span><span class="n">A</span> <span class="n">B</span> <span class="p">:</span> <span class="kt">Prop</span><span class="p">,</span> <span class="n">both</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">)</span>
   <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span>
 <span class="k">proof</span>
-  <span class="k">by</span> <span class="n">and_left</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="n">then</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">both</span><span class="p">;</span>
+  <span class="k">by</span> <span class="n">and_left</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="n">then</span> <span class="n">both</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">both</span><span class="p">;</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
 </div>
 <p>Notice the rhythm: <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">and_left(A,</span> <span class="pre">B)</span></code> says “I’m going to get <code class="docutils literal notranslate"><span class="pre">A</span></code> out of the
 conjunction <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code>,” and the <code class="docutils literal notranslate"><span class="pre">then</span></code> goal is the whole conjunction you now owe a
-proof of — which <code class="docutils literal notranslate"><span class="pre">both</span></code> supplies.</p>
+proof of — which <code class="docutils literal notranslate"><span class="pre">both</span></code> supplies. A <code class="docutils literal notranslate"><span class="pre">then</span></code> carries its context the same way a
+<code class="docutils literal notranslate"><span class="pre">case</span></code> does, which is why <code class="docutils literal notranslate"><span class="pre">both</span> <span class="pre">:=</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code> is repeated before the <code class="docutils literal notranslate"><span class="pre">⊢</span></code>.</p>
 <div class="tip admonition">
 <p class="admonition-title">Your turn</p>
 <p>Conjunction doesn’t care about order. Given a proof of <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code>, prove <code class="docutils literal notranslate"><span class="pre">B</span> <span class="pre">∧</span> <span class="pre">A</span></code>.</p>
@@ -313,7 +319,9 @@ proof of — which <code class="docutils literal notranslate"><span class="pre">
 <p class="admonition-title">Hint</p>
 <p><code class="docutils literal notranslate"><span class="pre">and_intro(B,</span> <span class="pre">A)</span></code> splits the goal into <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">B</span></code> and <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span></code> — two goals, so
 <code class="docutils literal notranslate"><span class="pre">cases</span></code>. Get the <code class="docutils literal notranslate"><span class="pre">B</span></code> half with <code class="docutils literal notranslate"><span class="pre">and_right(A,</span> <span class="pre">B)</span></code> and the <code class="docutils literal notranslate"><span class="pre">A</span></code> half with
-<code class="docutils literal notranslate"><span class="pre">and_left(A,</span> <span class="pre">B)</span></code>, each <code class="docutils literal notranslate"><span class="pre">then</span></code>-ing on <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code> and closing <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">both</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">and_left(A,</span> <span class="pre">B)</span></code>, each <code class="docutils literal notranslate"><span class="pre">then</span></code>-ing on <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code> and closing <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">both</span></code>.
+Remember to restate <code class="docutils literal notranslate"><span class="pre">both</span> <span class="pre">:=</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code> in every <code class="docutils literal notranslate"><span class="pre">case</span></code> and <code class="docutils literal notranslate"><span class="pre">then</span></code> context —
+that’s the hypothesis each branch closes with.</p>
 </div>
 </div>
 </section>
@@ -326,7 +334,7 @@ from <code class="docutils literal notranslate"><span class="pre">A</span></code
 <span class="k">lemma</span> <span class="n">pick_left</span><span class="p">(</span><span class="n">A</span> <span class="n">B</span> <span class="p">:</span> <span class="kt">Prop</span><span class="p">,</span> <span class="n">x</span> <span class="o">:=</span> <span class="n">A</span><span class="p">)</span>
   <span class="o">⊢</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">;</span>
 <span class="k">proof</span>
-  <span class="k">by</span> <span class="n">or_intro_left</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="n">then</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">x</span><span class="p">;</span>
+  <span class="k">by</span> <span class="n">or_intro_left</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="n">then</span> <span class="n">x</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">x</span><span class="p">;</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
 </div>
@@ -340,9 +348,17 @@ three <code class="docutils literal notranslate"><span class="pre">case</span></
   <span class="o">⊢</span> <span class="n">B</span> <span class="o">∨</span> <span class="n">A</span><span class="p">;</span>
 <span class="k">proof</span>
   <span class="k">by</span> <span class="n">or_elim</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">B</span> <span class="o">∨</span> <span class="n">A</span><span class="p">)</span> <span class="k">cases</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">d</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
-    <span class="k">case</span> <span class="n">P</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">B</span> <span class="o">∨</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">or_intro_right</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">P</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
-    <span class="k">case</span> <span class="n">Q</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span> <span class="o">∨</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">or_intro_left</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">Q</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">d</span><span class="p">;</span>
+    <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">P</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">B</span> <span class="o">∨</span> <span class="n">A</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">or_intro_right</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">P</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">P</span><span class="p">;</span>
+    <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">Q</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span> <span class="o">∨</span> <span class="n">A</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">or_intro_left</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">Q</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">Q</span><span class="p">;</span>
+    <span class="k">qed</span><span class="p">;</span>
   <span class="k">qed</span><span class="p">;</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
@@ -351,7 +367,9 @@ three <code class="docutils literal notranslate"><span class="pre">case</span></
 you assume something names the assumption after its own premise.</strong> In <a href="https://github.com/dhilst/algae/blob/main/algae/stdlib/v1/core.alg" target="_blank" rel="noopener"><code class="docutils literal notranslate"><span class="pre">core.alg</span></code></a>,
 <code class="docutils literal notranslate"><span class="pre">or_elim</span></code> ‘s branches are written <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">:=</span> <span class="pre">P</span> <span class="pre">⊢</span> <span class="pre">R</span></code> and <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">:=</span> <span class="pre">Q</span> <span class="pre">⊢</span> <span class="pre">R</span></code>, so inside the
 left branch your new hypothesis is called <code class="docutils literal notranslate"><span class="pre">P</span></code> and in the right branch it’s <code class="docutils literal notranslate"><span class="pre">Q</span></code>.
-You discharge it exactly like a lemma parameter — <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">P</span></code>. Second, the branches
+You discharge it exactly like a lemma parameter — <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">P</span></code>. Note how each context
+lists <em>both</em> the inherited <code class="docutils literal notranslate"><span class="pre">d</span></code> and the branch’s own new hypothesis: a branch’s
+context is the whole context, not just what the rule added. Second, the branches
 <em>build</em> the flipped disjunction with the intro rules we just met.</p>
 <div class="tip admonition">
 <p class="admonition-title">Your turn</p>
@@ -368,7 +386,8 @@ You discharge it exactly like a lemma parameter — <code class="docutils litera
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
 <p><code class="docutils literal notranslate"><span class="pre">or_intro_right(A,</span> <span class="pre">B)</span></code> proves <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">∨</span> <span class="pre">B</span></code> from <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">B</span></code> — the <em>right</em> side. One
-premise means <code class="docutils literal notranslate"><span class="pre">then</span> <span class="pre">⊢</span> <span class="pre">B;</span></code>, and you already hold a proof of <code class="docutils literal notranslate"><span class="pre">B</span></code>: <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">y</span></code>.</p>
+premise means <code class="docutils literal notranslate"><span class="pre">then</span> <span class="pre">y</span> <span class="pre">:=</span> <span class="pre">B</span> <span class="pre">⊢</span> <span class="pre">B;</span></code> (carry <code class="docutils literal notranslate"><span class="pre">y</span></code> along), and you already hold a
+proof of <code class="docutils literal notranslate"><span class="pre">B</span></code>: <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">y</span></code>.</p>
 </div>
 </div>
 </section>
@@ -396,8 +415,8 @@ discharged from assumptions we were handed:</p>
   <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span>
 <span class="k">proof</span>
   <span class="k">by</span> <span class="n">implication_elim</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="k">cases</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">⇒</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">f</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">x</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">f</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⇒</span> <span class="n">B</span><span class="p">,</span> <span class="n">x</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">⇒</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">f</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">f</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⇒</span> <span class="n">B</span><span class="p">,</span> <span class="n">x</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">x</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
   <span class="k">qed</span><span class="p">;</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
@@ -414,10 +433,10 @@ to reach <code class="docutils literal notranslate"><span class="pre">False</spa
 <span class="k">lemma</span> <span class="n">neg_from_imp</span><span class="p">(</span><span class="n">A</span> <span class="p">:</span> <span class="kt">Prop</span><span class="p">,</span> <span class="n">f</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⇒</span> <span class="no">False</span><span class="p">)</span>
   <span class="o">⊢</span> <span class="o">¬</span><span class="n">A</span><span class="p">;</span>
 <span class="k">proof</span>
-  <span class="k">by</span> <span class="n">negation_intro</span><span class="p">(</span><span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="n">P</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="no">False</span><span class="p">;</span>
+  <span class="k">by</span> <span class="n">negation_intro</span><span class="p">(</span><span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="n">f</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⇒</span> <span class="no">False</span><span class="p">,</span> <span class="n">P</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="no">False</span><span class="p">;</span>
   <span class="k">by</span> <span class="n">implication_elim</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="no">False</span><span class="p">)</span> <span class="k">cases</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">⇒</span> <span class="no">False</span><span class="p">;</span> <span class="k">by</span> <span class="n">f</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">P</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">f</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⇒</span> <span class="no">False</span><span class="p">,</span> <span class="n">P</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">⇒</span> <span class="no">False</span><span class="p">;</span> <span class="k">by</span> <span class="n">f</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">f</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⇒</span> <span class="no">False</span><span class="p">,</span> <span class="n">P</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">P</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
   <span class="k">qed</span><span class="p">;</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
@@ -429,7 +448,7 @@ proposition at all (the principle of explosion):</p>
 <span class="k">lemma</span> <span class="n">explosion</span><span class="p">(</span><span class="n">A</span> <span class="p">:</span> <span class="kt">Prop</span><span class="p">,</span> <span class="n">bad</span> <span class="o">:=</span> <span class="no">False</span><span class="p">)</span>
   <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span>
 <span class="k">proof</span>
-  <span class="k">by</span> <span class="n">false_elim</span><span class="p">(</span><span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="o">⊢</span> <span class="no">False</span><span class="p">;</span> <span class="k">by</span> <span class="n">bad</span><span class="p">;</span>
+  <span class="k">by</span> <span class="n">false_elim</span><span class="p">(</span><span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="n">bad</span> <span class="o">:=</span> <span class="no">False</span> <span class="o">⊢</span> <span class="no">False</span><span class="p">;</span> <span class="k">by</span> <span class="n">bad</span><span class="p">;</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
 </div>
@@ -451,9 +470,10 @@ completely unrelated <code class="docutils literal notranslate"><span class="pre
 </div>
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
-<p>Start with <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">false_elim(C)</span> <span class="pre">then</span> <span class="pre">⊢</span> <span class="pre">False;</span></code> — now you only owe <code class="docutils literal notranslate"><span class="pre">False</span></code>.
-Reach it with <code class="docutils literal notranslate"><span class="pre">negation_elim(A)</span></code>, whose two <code class="docutils literal notranslate"><span class="pre">cases</span></code> are <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span></code> (close
-<code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">x</span></code>) and <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">¬A</span></code> (close <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">nx</span></code>).</p>
+<p>Start with <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">false_elim(C)</span> <span class="pre">then</span> <span class="pre">x</span> <span class="pre">:=</span> <span class="pre">A,</span> <span class="pre">nx</span> <span class="pre">:=</span> <span class="pre">¬A</span> <span class="pre">⊢</span> <span class="pre">False;</span></code> — now you only
+owe <code class="docutils literal notranslate"><span class="pre">False</span></code>. Reach it with <code class="docutils literal notranslate"><span class="pre">negation_elim(A)</span></code>, whose two <code class="docutils literal notranslate"><span class="pre">cases</span></code> are
+<code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span></code> (close <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">x</span></code>) and <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">¬A</span></code> (close <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">nx</span></code>) — each <code class="docutils literal notranslate"><span class="pre">case</span></code> carrying
+<code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">:=</span> <span class="pre">A,</span> <span class="pre">nx</span> <span class="pre">:=</span> <span class="pre">¬A</span></code> in its context.</p>
 </div>
 </div>
 <p>With the connectives in hand, the only thing left in <code class="docutils literal notranslate"><span class="pre">core</span></code> is the quantifiers —

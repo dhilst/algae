@@ -309,8 +309,14 @@ step is matching against:</p>
   <span class="o">⊢</span> <span class="n">B</span> <span class="o">∧</span> <span class="n">A</span><span class="p">;</span>
 <span class="k">proof</span>
   <span class="k">by</span> <span class="n">and_intro</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span> <span class="k">cases</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">and_right</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="n">then</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">both</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">and_left</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span>  <span class="n">then</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">both</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">both</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">and_right</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="n">then</span> <span class="n">both</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">both</span><span class="p">;</span>
+    <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">both</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">and_left</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="n">then</span> <span class="n">both</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">both</span><span class="p">;</span>
+    <span class="k">qed</span><span class="p">;</span>
   <span class="k">qed</span><span class="p">;</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
@@ -322,13 +328,19 @@ matches with <code class="docutils literal notranslate"><span class="pre">P</spa
 premises, so the line <strong>forks</strong> into <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">B</span></code> and <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span></code> — hence <code class="docutils literal notranslate"><span class="pre">cases</span></code>.</p></li>
 <li><p><strong>Left branch, ``⊢ B``.</strong> Lay <code class="docutils literal notranslate"><span class="pre">and_right</span></code> (conclusion <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">Q</span></code>, matched with
 <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">=</span> <span class="pre">B</span></code>). Its single premise is <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code>, so we extend with
-<code class="docutils literal notranslate"><span class="pre">then</span> <span class="pre">⊢</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B;</span></code> — and cap that end with our assumption, <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">both</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">then</span> <span class="pre">…</span> <span class="pre">⊢</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B;</span></code> — and cap that end with our assumption, <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">both</span></code>.</p></li>
 <li><p><strong>Right branch, ``⊢ A``.</strong> Symmetric: <code class="docutils literal notranslate"><span class="pre">and_left</span></code> (conclusion <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">P</span></code>, with
 <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">A</span></code>) leaves <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code>, capped again <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">both</span></code>.</p></li>
 </ul>
 <p>Both branches capped, both <code class="docutils literal notranslate"><span class="pre">cases</span></code> closed, <code class="docutils literal notranslate"><span class="pre">qed</span></code>. Notice how <code class="docutils literal notranslate"><span class="pre">both</span> <span class="pre">:=</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code>
 — the whole conjunction we were handed — caps <em>both</em> branches; it’s evidence we
 can cite as many times as we like.</p>
+<p>Notice also that every <code class="docutils literal notranslate"><span class="pre">case</span></code> and every <code class="docutils literal notranslate"><span class="pre">then</span></code> writes <code class="docutils literal notranslate"><span class="pre">both</span> <span class="pre">:=</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code> out
+again before its <code class="docutils literal notranslate"><span class="pre">⊢</span></code>. A branch or a continuation states its context <strong>in full</strong>:
+Algae does no implicit weakening, so a hypothesis you don’t restate is one you have
+thrown away, and the checker says so — <code class="docutils literal notranslate"><span class="pre">assumption</span> <span class="pre">`both`</span> <span class="pre">was</span> <span class="pre">discarded</span></code>. It’s
+extra typing, but it’s the same bargain as the rest of the language: what a step
+may cite is written down where you can see it.</p>
 <p>Draw the same proof as a tree and its shape jumps out — the goal at the root,
 each <code class="docutils literal notranslate"><span class="pre">by</span></code> a node that hangs its subgoals below, and every leaf an assumption
 that caps its branch:</p>
@@ -407,8 +419,8 @@ see what it leaves.</p>
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
 <p><code class="docutils literal notranslate"><span class="pre">or_intro_left(A,</span> <span class="pre">B)</span></code> matches <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span> <span class="pre">∨</span> <span class="pre">B</span></code> and leaves the one premise
-<code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span></code>. Drop the <code class="docutils literal notranslate"><span class="pre">?</span></code>, continue <code class="docutils literal notranslate"><span class="pre">then</span> <span class="pre">⊢</span> <span class="pre">A;</span></code>, close <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">x;</span></code>, and make
-the terminator <code class="docutils literal notranslate"><span class="pre">qed</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span></code>. Drop the <code class="docutils literal notranslate"><span class="pre">?</span></code>, continue <code class="docutils literal notranslate"><span class="pre">then</span> <span class="pre">x</span> <span class="pre">:=</span> <span class="pre">A</span> <span class="pre">⊢</span> <span class="pre">A;</span></code> (carrying <code class="docutils literal notranslate"><span class="pre">x</span></code>
+forward), close <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">x;</span></code>, and make the terminator <code class="docutils literal notranslate"><span class="pre">qed</span></code>.</p>
 </div>
 </div>
 </section>

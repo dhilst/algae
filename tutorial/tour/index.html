@@ -282,9 +282,12 @@ premises decides the shape of the step (you saw this in <a class="reference inte
 <ul class="simple">
 <li><p><strong>zero premises</strong> — the rule closes the goal outright (<code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">refl(Nat,</span> <span class="pre">n);</span></code>).</p></li>
 <li><p><strong>one premise</strong> — continue in the same block with <code class="docutils literal notranslate"><span class="pre">then</span></code> (<code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">symmetry(…)</span>
-<span class="pre">then</span> <span class="pre">⊢</span> <span class="pre">…;</span> <span class="pre">by</span> <span class="pre">…</span></code>).</p></li>
+<span class="pre">then</span> <span class="pre">&lt;context&gt;</span> <span class="pre">⊢</span> <span class="pre">…;</span> <span class="pre">by</span> <span class="pre">…</span></code>).</p></li>
 <li><p><strong>two or more</strong> — branch with <code class="docutils literal notranslate"><span class="pre">cases</span></code>, one <code class="docutils literal notranslate"><span class="pre">case</span></code> per premise.</p></li>
 </ul>
+<p>Both continuations restate the <strong>context</strong> before the <code class="docutils literal notranslate"><span class="pre">⊢</span></code>, not just the goal:
+Algae does no implicit weakening, so any hypothesis you still want to cite has to
+be carried forward by hand. Only an empty context may be left off.</p>
 <p>The arguments in <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">rule(args)</span></code> fill the rule’s <em>parameters</em> — the <code class="docutils literal notranslate"><span class="pre">P</span></code>, <code class="docutils literal notranslate"><span class="pre">Q</span></code>,
 <code class="docutils literal notranslate"><span class="pre">T</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code> … — and are matched and typechecked just like operator arguments. When
 in doubt about what a rule wants, leave a hole (<code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">rule?;</span></code>) and let the checker

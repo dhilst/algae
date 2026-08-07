@@ -7,5 +7,5 @@
   "prompt": "A sphinx bars the room. Complete its proof to banish it.",
   "food": false,
   "lore": "Scratched on the wall, in a hand you almost recognize: WILL I BE ENOUGH?",
-  "help": "and_left(A, B) then ⊢ A ∧ B; by h;."
+  "help": "and_left(A, B) then h := A ∧ B ⊢ A ∧ B; by h;. Every then restates its context — carry h along."
 }

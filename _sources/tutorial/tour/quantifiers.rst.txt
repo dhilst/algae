@@ -45,11 +45,15 @@ abstract ``P`` itself, and the universal fact is a lemma parameter:
    lemma at_a_point(P : T → Prop, a : T, all := ∀ (y : T) st P(y))
      ⊢ P(a);
    proof
-     by forall_elim(T, P, a) then ⊢ ∀ (y : T) st P(y); by all;
+     by forall_elim(T, P, a)
+     then all := ∀ (y : T) st P(y) ⊢ ∀ (y : T) st P(y);
+     by all;
    qed;
 
 The third argument, ``a``, is the point you're instantiating at; the ``then`` goal
-is the universal statement you're drawing it from, discharged by ``all``.
+is the universal statement you're drawing it from, discharged by ``all``. The
+``then`` restates ``all`` because a continuation carries its whole context — Algae
+does no implicit weakening, so a dropped hypothesis is an error.
 
 There exists: ``∃``
 ===================
@@ -66,7 +70,7 @@ and a proof that the property holds *of that term*:
    lemma there_is_one(P : T → Prop, a : T, pa := P(a))
      ⊢ ∃ (x : T) st P(x);
    proof
-     by exists_intro(T, P, a) then ⊢ P(a); by pa;
+     by exists_intro(T, P, a) then pa := P(a) ⊢ P(a); by pa;
    qed;
 
 We offered ``a`` as the witness, so the leftover goal is the property at ``a`` —
@@ -89,9 +93,13 @@ unpack an existential and immediately *repack* it:
      ⊢ ∃ (x : T) st P(x);
    proof
      by exists_elim(T, P, ∃ (x : T) st P(x)) cases
-       case ⊢ ∃ (x : T) st P(x); by ex; qed;
-       case x : T; witness := P(x) ⊢ ∃ (x : T) st P(x);
-         by exists_intro(T, P, x) then ⊢ P(x); by witness;
+       case ex := ∃ (x : T) st P(x) ⊢ ∃ (x : T) st P(x);
+         by ex;
+       qed;
+       case ex := ∃ (x : T) st P(x), x : T, witness := P(x) ⊢ ∃ (x : T) st P(x);
+         by exists_intro(T, P, x)
+         then ex := ∃ (x : T) st P(x), x : T, witness := P(x) ⊢ P(x);
+         by witness;
        qed;
      qed;
    qed;
@@ -121,8 +129,9 @@ shows the exact shape every real ``exists_elim`` proof has.
    .. hint::
 
       Witness the existential at ``a`` first: ``by exists_intro(T, P, a)`` leaves
-      ``then ⊢ P(a);``. Get ``P(a)`` by instantiating the universal —
-      ``by forall_elim(T, P, a) then ⊢ ∀ (y : T) st P(y); by all;``.
+      ``P(a)`` to prove. Get it by instantiating the universal with
+      ``forall_elim(T, P, a)``, whose ``then`` goal is ``∀ (y : T) st P(y)``, closed
+      ``by all``. Carry ``all := ∀ (y : T) st P(y)`` in both ``then`` contexts.
 
 If and only if: ``⇔``
 =====================
@@ -139,8 +148,8 @@ exactly that. ``biconditional_intro`` asks for both directions — ``A ⇒ B`` a
      ⊢ A ⇔ B;
    proof
      by biconditional_intro(A, B) cases
-       case ⊢ A ⇒ B; by fwd; qed;
-       case ⊢ B ⇒ A; by bwd; qed;
+       case fwd := A ⇒ B, bwd := B ⇒ A ⊢ A ⇒ B; by fwd; qed;
+       case fwd := A ⇒ B, bwd := B ⇒ A ⊢ B ⇒ A; by bwd; qed;
      qed;
    qed;
 

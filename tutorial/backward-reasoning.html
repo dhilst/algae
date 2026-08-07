@@ -303,8 +303,8 @@ applies it sit side by side:</p>
   <span class="o">⊢</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">;</span>
 <span class="k">proof</span>
   <span class="k">by</span> <span class="n">and_intro</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="k">cases</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">x</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
-    <span class="k">case</span> <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">y</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">x</span> <span class="o">:=</span> <span class="n">A</span><span class="p">,</span> <span class="n">y</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span> <span class="k">by</span> <span class="n">x</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">x</span> <span class="o">:=</span> <span class="n">A</span><span class="p">,</span> <span class="n">y</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span> <span class="k">by</span> <span class="n">y</span><span class="p">;</span> <span class="k">qed</span><span class="p">;</span>
   <span class="k">qed</span><span class="p">;</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
@@ -317,8 +317,12 @@ goal sets <code class="docutils literal notranslate"><span class="pre">P</span> 
 <li><p><code class="docutils literal notranslate"><span class="pre">and_intro</span></code> has <strong>two</strong> premises (<code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">P</span></code> and <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">Q</span></code>), so applying it leaves
 <strong>two</strong> subgoals: <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">B</span></code>. Two goals means we branch — <code class="docutils literal notranslate"><span class="pre">cases</span></code> —
 with one <code class="docutils literal notranslate"><span class="pre">case</span></code> per subgoal.</p></li>
-<li><p>The first <code class="docutils literal notranslate"><span class="pre">case</span> <span class="pre">⊢</span> <span class="pre">A;</span></code> is discharged <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">x</span></code> — our assumption <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">:=</span> <span class="pre">A</span></code> is
-exactly a proof of <code class="docutils literal notranslate"><span class="pre">A</span></code>, a premise-free fact, so it <strong>closes</strong> the goal. Its
+<li><p>Each <code class="docutils literal notranslate"><span class="pre">case</span></code> restates the assumptions it inherits — <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">:=</span> <span class="pre">A,</span> <span class="pre">y</span> <span class="pre">:=</span> <span class="pre">B</span></code> — before
+its <code class="docutils literal notranslate"><span class="pre">⊢</span></code>. A branch states its context in full; Algae does no implicit
+weakening, so an assumption you leave out is one you discarded, and the checker
+rejects the branch.</p></li>
+<li><p>The first case’s goal <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span></code> is discharged <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">x</span></code> — our assumption <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">:=</span> <span class="pre">A</span></code>
+is exactly a proof of <code class="docutils literal notranslate"><span class="pre">A</span></code>, a premise-free fact, so it <strong>closes</strong> the goal. Its
 little block ends with <code class="docutils literal notranslate"><span class="pre">qed</span></code>. Likewise <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">B</span></code> closes <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">y</span></code>.</p></li>
 <li><p>With both branches closed, the outer <code class="docutils literal notranslate"><span class="pre">cases</span></code> is done, and the proof closes
 with <code class="docutils literal notranslate"><span class="pre">qed</span></code>.</p></li>
@@ -331,10 +335,12 @@ with <code class="docutils literal notranslate"><span class="pre">qed</span></co
 <li><p><strong>``by &lt;rule&gt;(args)``</strong> applies a rule (or axiom, or an assumption). The
 arguments fill the rule’s parameters; the <em>goal itself is never passed</em> — it’s
 matched against the rule’s conclusion.</p></li>
-<li><p><strong>``then &lt;goal&gt;;``</strong> continues after a step that left <strong>one</strong> subgoal. You
-restate that subgoal and keep going in the same block — no nesting.</p></li>
+<li><p><strong>``then &lt;context&gt; ⊢ &lt;goal&gt;;``</strong> continues after a step that left <strong>one</strong>
+subgoal. You restate that subgoal — context and all — and keep going in the same
+block, no nesting. Drop the context only when there is nothing to carry.</p></li>
 <li><p><strong>``cases … case … case …``</strong> branches after a step that left <strong>several</strong>
-subgoals: one <code class="docutils literal notranslate"><span class="pre">case</span></code> per branch, each its own little <code class="docutils literal notranslate"><span class="pre">proof</span> <span class="pre">…</span> <span class="pre">qed</span></code>.</p></li>
+subgoals: one <code class="docutils literal notranslate"><span class="pre">case</span></code> per branch, each restating its context and each its own
+little <code class="docutils literal notranslate"><span class="pre">proof</span> <span class="pre">…</span> <span class="pre">qed</span></code>.</p></li>
 <li><p><strong>``qed``</strong> closes a finished block; <strong>``wip``</strong> (work-in-progress) closes a
 block you haven’t finished — the proof still checks, but as <em>in progress</em>.</p></li>
 </ul>
@@ -369,8 +375,9 @@ kernel reports the subgoal that <code class="docutils literal notranslate"><span
 <p class="admonition-title">Hint</p>
 <p><code class="docutils literal notranslate"><span class="pre">and_left(A,</span> <span class="pre">B)</span></code> matches the goal <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span></code> (the rule’s conclusion is
 <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">P</span></code> with <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">A</span></code>), and its one premise <code class="docutils literal notranslate"><span class="pre">⊢</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span></code> is what the <code class="docutils literal notranslate"><span class="pre">?</span></code>
-report shows you. Drop the <code class="docutils literal notranslate"><span class="pre">?</span></code>, continue <code class="docutils literal notranslate"><span class="pre">then</span> <span class="pre">⊢</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B;</span></code>, close it
-<code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">h;</span></code>, and turn the block’s <code class="docutils literal notranslate"><span class="pre">wip</span></code> into <code class="docutils literal notranslate"><span class="pre">qed</span></code>.</p>
+report shows you. Drop the <code class="docutils literal notranslate"><span class="pre">?</span></code>, continue <code class="docutils literal notranslate"><span class="pre">then</span> <span class="pre">h</span> <span class="pre">:=</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B</span> <span class="pre">⊢</span> <span class="pre">A</span> <span class="pre">∧</span> <span class="pre">B;</span></code> —
+carrying <code class="docutils literal notranslate"><span class="pre">h</span></code> forward — close it <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">h;</span></code>, and turn the block’s <code class="docutils literal notranslate"><span class="pre">wip</span></code>
+into <code class="docutils literal notranslate"><span class="pre">qed</span></code>.</p>
 </div>
 </div>
 </section>
