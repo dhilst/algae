@@ -116,13 +116,13 @@ Here's the whole thing, error-aware, still verifying:
      then ⊢ (ok(Stack(A), Error, s0) = ok(Stack(A), Error, s1)) ⇒ (s0 = s1);
      by implication_intro(ok(Stack(A), Error, s0) = ok(Stack(A), Error, s1), s0 = s1)
      then
-       P := ok(Stack(A), Error, s0) = ok(Stack(A), Error, s1)
+       hp := ok(Stack(A), Error, s0) = ok(Stack(A), Error, s1)
        ⊢ s0 = s1;
      by ok_inj(Stack(A), Error, s0, s1)
      then
-       P := ok(Stack(A), Error, s0) = ok(Stack(A), Error, s1)
+       hp := ok(Stack(A), Error, s0) = ok(Stack(A), Error, s1)
        ⊢ ok(Stack(A), Error, s0) = ok(Stack(A), Error, s1);
-     by P;
+     by hp;
    qed;
 
 - **``peek_empty``** is the point of the whole exercise: ``top(A, empty(A))`` now has an

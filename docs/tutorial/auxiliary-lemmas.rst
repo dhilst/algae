@@ -43,8 +43,8 @@ Here's a small helper — conjunction is commutative — and a second lemma that
      ⊢ (A ∧ B) ⇒ (B ∧ A);
    proof
      by implication_intro(A ∧ B, B ∧ A)
-     then P := A ∧ B ⊢ B ∧ A;
-     by and_comm(A, B, P);
+     then hp := A ∧ B ⊢ B ∧ A;
+     by and_comm(A, B, hp);
    qed;
 
 Look at the last line. ``and_comm``'s signature is ``(A B : Prop, both := A ∧ B)``,
@@ -106,13 +106,13 @@ module's harder theorems lean on the simpler lemmas below them.
           case d := A ∨ B ⊢ A ∨ B;
             by d;
           qed;
-          case d := A ∨ B, P := A ⊢ B ∨ A;
-            by or_intro_right(B, A) then d := A ∨ B, P := A ⊢ A;
-            by P;
+          case d := A ∨ B, hp := A ⊢ B ∨ A;
+            by or_intro_right(B, A) then d := A ∨ B, hp := A ⊢ A;
+            by hp;
           qed;
-          case d := A ∨ B, Q := B ⊢ B ∨ A;
-            by or_intro_left(B, A) then d := A ∨ B, Q := B ⊢ B;
-            by Q;
+          case d := A ∨ B, hq := B ⊢ B ∨ A;
+            by or_intro_left(B, A) then d := A ∨ B, hq := B ⊢ B;
+            by hq;
           qed;
         qed;
       qed;
@@ -126,9 +126,9 @@ module's harder theorems lean on the simpler lemmas below them.
    .. hint::
 
       Mirror ``and_comm_imp``. Start with ``by implication_intro(A ∨ B, B ∨ A)``,
-      which leaves ``then P := A ∨ B ⊢ B ∨ A;``. Now ``or_comm``'s conclusion is
+      which leaves ``then hp := A ∨ B ⊢ B ∨ A;``. Now ``or_comm``'s conclusion is
       exactly ``B ∨ A`` — feed it the two propositions and your hypothesis:
-      ``by or_comm(A, B, P);``.
+      ``by or_comm(A, B, hp);``.
 
 That's the whole trick. A lemma is a proof you get to name and a fact you get to
 reuse — the same duality that makes the standard library, and any development you

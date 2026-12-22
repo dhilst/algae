@@ -114,22 +114,22 @@ three ``case`` s. Here's disjunction's own commutativity:
        case d := A ∨ B ⊢ A ∨ B;
          by d;
        qed;
-       case d := A ∨ B, P := A ⊢ B ∨ A;
-         by or_intro_right(B, A) then d := A ∨ B, P := A ⊢ A;
-         by P;
+       case d := A ∨ B, hp := A ⊢ B ∨ A;
+         by or_intro_right(B, A) then d := A ∨ B, hp := A ⊢ A;
+         by hp;
        qed;
-       case d := A ∨ B, Q := B ⊢ B ∨ A;
-         by or_intro_left(B, A) then d := A ∨ B, Q := B ⊢ B;
-         by Q;
+       case d := A ∨ B, hq := B ⊢ B ∨ A;
+         by or_intro_left(B, A) then d := A ∨ B, hq := B ⊢ B;
+         by hq;
        qed;
      qed;
    qed;
 
-Two new things here. First, where do ``P`` and ``Q`` come from? **A rule that lets
+Two new things here. First, where do ``hp`` and ``hq`` come from? **A rule that lets
 you assume something names the assumption after its own premise.** In |core.alg|,
-``or_elim`` 's branches are written ``P := P ⊢ R`` and ``Q := Q ⊢ R``, so inside the
-left branch your new hypothesis is called ``P`` and in the right branch it's ``Q``.
-You discharge it exactly like a lemma parameter — ``by P``. Note how each context
+``or_elim`` 's branches are written ``hp := P ⊢ R`` and ``hq := Q ⊢ R``, so inside the
+left branch your new hypothesis is called ``hp`` and in the right branch it's ``hq``.
+You discharge it exactly like a lemma parameter — ``by hp``. Note how each context
 lists *both* the inherited ``d`` and the branch's own new hypothesis: a branch's
 context is the whole context, not just what the rule added. Second, the branches
 *build* the flipped disjunction with the intro rules we just met.
@@ -159,8 +159,8 @@ Implication: ``⇒``
 ==================
 
 To *build* an implication ``A ⇒ B`` you assume ``A`` and prove ``B``.
-``implication_intro`` introduces the antecedent as a hypothesis — named ``P``, after
-its premise ``P := P ⊢ Q`` — and asks you to reach ``B``. The smallest example is
+``implication_intro`` introduces the antecedent as a hypothesis — named ``hp``, after
+its premise ``hp := P ⊢ Q`` — and asks you to reach ``B``. The smallest example is
 the identity ``A ⇒ A``, where the assumption *is* the goal:
 
 .. code-block:: alg
@@ -170,7 +170,7 @@ the identity ``A ⇒ A``, where the assumption *is* the goal:
    lemma id(A : Prop)
      ⊢ A ⇒ A;
    proof
-     by implication_intro(A, A) then P := A ⊢ A; by P;
+     by implication_intro(A, A) then hp := A ⊢ A; by hp;
    qed;
 
 To *use* an implication, feed it its antecedent. ``implication_elim`` is plain modus
@@ -195,7 +195,7 @@ Negation and falsehood
 
 Negation is really implication in disguise: ``¬A`` means "``A`` leads to
 absurdity." So proving ``¬A`` from a proof that ``A ⇒ False`` is almost a
-tautology — ``negation_intro`` assumes ``A`` (as ``P``), and we run the implication
+tautology — ``negation_intro`` assumes ``A`` (as ``hp``), and we run the implication
 to reach ``False``:
 
 .. code-block:: alg
@@ -205,10 +205,10 @@ to reach ``False``:
    lemma neg_from_imp(A : Prop, f := A ⇒ False)
      ⊢ ¬A;
    proof
-     by negation_intro(A) then f := A ⇒ False, P := A ⊢ False;
+     by negation_intro(A) then f := A ⇒ False, hp := A ⊢ False;
      by implication_elim(A, False) cases
-       case f := A ⇒ False, P := A ⊢ A ⇒ False; by f; qed;
-       case f := A ⇒ False, P := A ⊢ A; by P; qed;
+       case f := A ⇒ False, hp := A ⊢ A ⇒ False; by f; qed;
+       case f := A ⇒ False, hp := A ⊢ A; by hp; qed;
      qed;
    qed;
 
