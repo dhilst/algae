@@ -291,8 +291,8 @@ the goal outright — zero subgoals, just like an axiom.</p>
   <span class="o">⊢</span> <span class="p">(</span><span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">)</span> <span class="o">⇒</span> <span class="p">(</span><span class="n">B</span> <span class="o">∧</span> <span class="n">A</span><span class="p">);</span>
 <span class="k">proof</span>
   <span class="k">by</span> <span class="n">implication_intro</span><span class="p">(</span><span class="n">A</span> <span class="o">∧</span> <span class="n">B</span><span class="p">,</span> <span class="n">B</span> <span class="o">∧</span> <span class="n">A</span><span class="p">)</span>
-  <span class="n">then</span> <span class="n">P</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span> <span class="o">∧</span> <span class="n">A</span><span class="p">;</span>
-  <span class="k">by</span> <span class="n">and_comm</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">P</span><span class="p">);</span>
+  <span class="n">then</span> <span class="n">hp</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∧</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span> <span class="o">∧</span> <span class="n">A</span><span class="p">;</span>
+  <span class="k">by</span> <span class="n">and_comm</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">hp</span><span class="p">);</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
 </div>
@@ -347,13 +347,13 @@ bottom-up — helpers first — because it reads like the dependency order.</p>
     <span class="k">case</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">;</span>
       <span class="k">by</span> <span class="n">d</span><span class="p">;</span>
     <span class="k">qed</span><span class="p">;</span>
-    <span class="k">case</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">P</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">B</span> <span class="o">∨</span> <span class="n">A</span><span class="p">;</span>
-      <span class="k">by</span> <span class="n">or_intro_right</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">P</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span>
-      <span class="k">by</span> <span class="n">P</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">hp</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">B</span> <span class="o">∨</span> <span class="n">A</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">or_intro_right</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">hp</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">⊢</span> <span class="n">A</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">hp</span><span class="p">;</span>
     <span class="k">qed</span><span class="p">;</span>
-    <span class="k">case</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">Q</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span> <span class="o">∨</span> <span class="n">A</span><span class="p">;</span>
-      <span class="k">by</span> <span class="n">or_intro_left</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">Q</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span>
-      <span class="k">by</span> <span class="n">Q</span><span class="p">;</span>
+    <span class="k">case</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">hq</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span> <span class="o">∨</span> <span class="n">A</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">or_intro_left</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span> <span class="n">then</span> <span class="n">d</span> <span class="o">:=</span> <span class="n">A</span> <span class="o">∨</span> <span class="n">B</span><span class="p">,</span> <span class="n">hq</span> <span class="o">:=</span> <span class="n">B</span> <span class="o">⊢</span> <span class="n">B</span><span class="p">;</span>
+      <span class="k">by</span> <span class="n">hq</span><span class="p">;</span>
     <span class="k">qed</span><span class="p">;</span>
   <span class="k">qed</span><span class="p">;</span>
 <span class="k">qed</span><span class="p">;</span>
@@ -368,9 +368,9 @@ bottom-up — helpers first — because it reads like the dependency order.</p>
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
 <p>Mirror <code class="docutils literal notranslate"><span class="pre">and_comm_imp</span></code>. Start with <code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">implication_intro(A</span> <span class="pre">∨</span> <span class="pre">B,</span> <span class="pre">B</span> <span class="pre">∨</span> <span class="pre">A)</span></code>,
-which leaves <code class="docutils literal notranslate"><span class="pre">then</span> <span class="pre">P</span> <span class="pre">:=</span> <span class="pre">A</span> <span class="pre">∨</span> <span class="pre">B</span> <span class="pre">⊢</span> <span class="pre">B</span> <span class="pre">∨</span> <span class="pre">A;</span></code>. Now <code class="docutils literal notranslate"><span class="pre">or_comm</span></code>’s conclusion is
+which leaves <code class="docutils literal notranslate"><span class="pre">then</span> <span class="pre">hp</span> <span class="pre">:=</span> <span class="pre">A</span> <span class="pre">∨</span> <span class="pre">B</span> <span class="pre">⊢</span> <span class="pre">B</span> <span class="pre">∨</span> <span class="pre">A;</span></code>. Now <code class="docutils literal notranslate"><span class="pre">or_comm</span></code>’s conclusion is
 exactly <code class="docutils literal notranslate"><span class="pre">B</span> <span class="pre">∨</span> <span class="pre">A</span></code> — feed it the two propositions and your hypothesis:
-<code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">or_comm(A,</span> <span class="pre">B,</span> <span class="pre">P);</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">by</span> <span class="pre">or_comm(A,</span> <span class="pre">B,</span> <span class="pre">hp);</span></code>.</p>
 </div>
 </div>
 <p>That’s the whole trick. A lemma is a proof you get to name and a fact you get to

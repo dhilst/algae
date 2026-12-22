@@ -267,7 +267,7 @@ rewrites. To reason about <strong>arbitrarily large values</strong> we need a ne
 module. They’re built from just two operators — a constant and a successor:</p>
 <div class="highlight-alg notranslate"><div class="highlight"><pre><span></span><span class="k">sort</span> <span class="n">Nat</span> <span class="p">:</span> <span class="kt">Sort</span><span class="p">;</span>
 <span class="k">op</span> <span class="m">0</span> <span class="p">:</span> <span class="o">→</span> <span class="n">Nat</span><span class="p">;</span>          <span class="c1"># zero</span>
-<span class="k">op</span> <span class="n">s</span> <span class="p">:</span> <span class="n">Nat</span> <span class="o">→</span> <span class="n">Nat</span><span class="p">;</span>      <span class="c1"># successor: &quot;one more than&quot;</span>
+<span class="k">op</span> <span class="n">s</span> <span class="p">:</span> <span class="n">Nat</span> <span class="o">→</span> <span class="n">Nat</span><span class="p">;</span>      <span class="c1"># successor: "one more than"</span>
 </pre></div>
 </div>
 <p>Every number is <code class="docutils literal notranslate"><span class="pre">s</span></code> nested over <code class="docutils literal notranslate"><span class="pre">0</span></code>: <code class="docutils literal notranslate"><span class="pre">s(0)</span></code> is one, <code class="docutils literal notranslate"><span class="pre">s(s(0))</span></code> is two,
@@ -444,13 +444,13 @@ use an axiom’s name as if it were a term and the checker stops you cold:</p>
 <span class="k">import</span> <span class="n">nat</span><span class="p">;</span>
 
 <span class="k">lemma</span> <span class="n">oops</span>
-  <span class="o">⊢</span> <span class="n">add_zero_left</span><span class="p">(</span><span class="m">0</span><span class="p">);</span>   <span class="c1"># error: `add_zero_left` is an axiom, not a term</span>
+  <span class="o">⊢</span> <span class="n">add_zero_left</span><span class="p">(</span><span class="m">0</span><span class="p">);</span>   <span class="c1"># error: unbound name `add_zero_left`</span>
 <span class="k">proof</span>
   <span class="k">by</span> <span class="n">add_zero_left</span><span class="p">(</span><span class="m">0</span><span class="p">);</span>
 <span class="k">qed</span><span class="p">;</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">verify</span></code> rejects it with <code class="docutils literal notranslate"><span class="pre">error:</span> <span class="pre">unbound</span> <span class="pre">name</span> <span class="pre">add_zero_left</span></code>: the
+<p><code class="docutils literal notranslate"><span class="pre">verify</span></code> rejects it with <code class="docutils literal notranslate"><span class="pre">unbound</span> <span class="pre">name</span> <span class="pre">`add_zero_left`</span></code>: the
 proposition <code class="docutils literal notranslate"><span class="pre">add_zero_left(0)</span></code> is elaborated in the term namespace, and there’s
 no <em>term</em> called <code class="docutils literal notranslate"><span class="pre">add_zero_left</span></code> — only a proof-namespace axiom. To talk about a
 fact inside a proposition you’d declare an operator, e.g. <code class="docutils literal notranslate"><span class="pre">op</span> <span class="pre">even</span> <span class="pre">:</span> <span class="pre">Nat</span> <span class="pre">→</span> <span class="pre">Prop</span></code>.

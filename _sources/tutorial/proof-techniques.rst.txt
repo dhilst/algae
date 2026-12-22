@@ -113,7 +113,7 @@ axiom or an assumption ``by h``) closes a goal outright.
 
 **Goal:** prove ``P ⇒ Q``. **Method:** assume ``P``, then prove ``Q``.
 ``implication_intro`` does exactly this — it introduces the antecedent as a
-named hypothesis after its premise ``P := P ⊢ Q``.
+named hypothesis after its premise ``hp := P ⊢ Q``.
 
 .. admonition:: Exercises
    :class: tip
@@ -123,7 +123,7 @@ named hypothesis after its premise ``P := P ⊢ Q``.
    .. code-block:: alg
 
       rule implication_intro(P Q : Prop)
-        P := P ⊢ Q
+        hp := P ⊢ Q
         ────────────────────────
         ⊢ P ⇒ Q
       end;
@@ -134,15 +134,15 @@ named hypothesis after its premise ``P := P ⊢ Q``.
         by wip(?goal);
       wip;
 
-   .. hint:: ``by implication_intro(A, A) then P := A ⊢ A;`` leaves you assuming
-      ``P : A`` and proving ``A`` — close it ``by P``.
+   .. hint:: ``by implication_intro(A, A) then hp := A ⊢ A;`` leaves you assuming
+      ``hp : A`` and proving ``A`` — close it ``by hp``.
 
    **2b.** If you already hold a proof of ``B``, then ``A ⇒ B`` for any ``A``.
 
    .. code-block:: alg
 
       rule implication_intro(P Q : Prop)
-        P := P ⊢ Q
+        hp := P ⊢ Q
         ────────────────────────
         ⊢ P ⇒ Q
       end;
@@ -153,7 +153,7 @@ named hypothesis after its premise ``P := P ⊢ Q``.
         by wip(?goal);
       wip;
 
-   .. hint:: ``implication_intro(A, B) then q := B, P := A ⊢ B;`` — ignore ``P``
+   .. hint:: ``implication_intro(A, B) then q := B, hp := A ⊢ B;`` — ignore ``hp``
       and close ``by q``.
 
    **2c.** Prove ``(A ∧ B) ⇒ A`` — assume the conjunction, then project.
@@ -161,7 +161,7 @@ named hypothesis after its premise ``P := P ⊢ Q``.
    .. code-block:: alg
 
       rule implication_intro(P Q : Prop)
-        P := P ⊢ Q
+        hp := P ⊢ Q
         ────────────────────────
         ⊢ P ⇒ Q
       end;
@@ -178,8 +178,8 @@ named hypothesis after its premise ``P := P ⊢ Q``.
         by wip(?goal);
       wip;
 
-   .. hint:: ``implication_intro(A ∧ B, A) then P := A ∧ B ⊢ A;`` then
-      ``by and_left(A, B) then P := A ∧ B ⊢ A ∧ B; by P;``.
+   .. hint:: ``implication_intro(A ∧ B, A) then hp := A ∧ B ⊢ A;`` then
+      ``by and_left(A, B) then hp := A ∧ B ⊢ A ∧ B; by hp;``.
 
 3. Proof by cases
 =================
@@ -198,8 +198,8 @@ assuming ``B``, both aiming at the same goal.
 
       rule or_elim(P Q R : Prop)
         ⊢ P ∨ Q;
-        P := P ⊢ R;
-        Q := Q ⊢ R
+        hp := P ⊢ R;
+        hq := Q ⊢ R
         ────────────────────────
         ⊢ R
       end;
@@ -223,8 +223,8 @@ assuming ``B``, both aiming at the same goal.
       wip;
 
    .. hint:: ``by or_elim(A, B, B ∨ A) cases`` gives three goals: re-prove
-      ``A ∨ B`` (``by d``), then a branch ``P := A`` (build ``B ∨ A`` with
-      ``or_intro_right``) and a branch ``Q := B`` (with ``or_intro_left``).
+      ``A ∨ B`` (``by d``), then a branch ``hp := A`` (build ``B ∨ A`` with
+      ``or_intro_right``) and a branch ``hq := B`` (with ``or_intro_left``).
 
    **3b.** A trivial-looking but instructive one: from ``A ∨ A``, prove ``A``.
 
@@ -232,8 +232,8 @@ assuming ``B``, both aiming at the same goal.
 
       rule or_elim(P Q R : Prop)
         ⊢ P ∨ Q;
-        P := P ⊢ R;
-        Q := Q ⊢ R
+        hp := P ⊢ R;
+        hq := Q ⊢ R
         ────────────────────────
         ⊢ R
       end;
@@ -254,8 +254,8 @@ assuming ``B``, both aiming at the same goal.
 
       rule or_elim(P Q R : Prop)
         ⊢ P ∨ Q;
-        P := P ⊢ R;
-        Q := Q ⊢ R
+        hp := P ⊢ R;
+        hq := Q ⊢ R
         ────────────────────────
         ⊢ R
       end;
@@ -273,9 +273,9 @@ assuming ``B``, both aiming at the same goal.
         by wip(?goal);
       wip;
 
-   .. hint:: ``or_elim(A, B, C) cases``. In the ``P := A`` branch run
-      ``implication_elim(A, C)`` against ``f`` and ``P``; symmetrically use ``g``
-      and ``Q`` in the ``Q := B`` branch.
+   .. hint:: ``or_elim(A, B, C) cases``. In the ``hp := A`` branch run
+      ``implication_elim(A, C)`` against ``f`` and ``hp``; symmetrically use ``g``
+      and ``hq`` in the ``hq := B`` branch.
 
 4. Proof by contradiction
 =========================
@@ -303,7 +303,7 @@ all (the principle of explosion).
    .. code-block:: alg
 
       rule negation_intro(P : Prop)
-        P := P ⊢ False
+        hp := P ⊢ False
         ────────────────────────
         ⊢ ¬P
       end;
@@ -321,8 +321,8 @@ all (the principle of explosion).
         by wip(?goal);
       wip;
 
-   .. hint:: ``negation_intro(A) then f := A ⇒ False, P := A ⊢ False;`` then run
-      ``implication_elim(A, False)`` against ``f`` and ``P``.
+   .. hint:: ``negation_intro(A) then f := A ⇒ False, hp := A ⊢ False;`` then run
+      ``implication_elim(A, False)`` against ``f`` and ``hp``.
 
    **5b.** Explosion: from a proof of ``A`` and a proof of ``¬A``, prove any ``C``.
 
@@ -356,7 +356,7 @@ all (the principle of explosion).
    .. code-block:: alg
 
       rule negation_intro(P : Prop)
-        P := P ⊢ False
+        hp := P ⊢ False
         ────────────────────────
         ⊢ ¬P
       end;
@@ -374,8 +374,8 @@ all (the principle of explosion).
         by wip(?goal);
       wip;
 
-   .. hint:: ``negation_intro(¬A) then x := A, P := ¬A ⊢ False;`` — now you hold
-      ``P : ¬A`` and ``x : A``, a contradiction, so ``negation_elim(A)`` gives
+   .. hint:: ``negation_intro(¬A) then x := A, hp := ¬A ⊢ False;`` — now you hold
+      ``hp : ¬A`` and ``x : A``, a contradiction, so ``negation_elim(A)`` gives
       ``False``.
 
 5. Proof by contrapositive
@@ -445,7 +445,7 @@ the single premise ``¬Q ⇒ ¬P``.
       end;
 
       rule implication_intro(P Q : Prop)
-        P := P ⊢ Q
+        hp := P ⊢ Q
         ────────────────────────
         ⊢ P ⇒ Q
       end;
@@ -457,8 +457,8 @@ the single premise ``¬Q ⇒ ¬P``.
       wip;
 
    .. hint:: ``contrapositive(A, A)`` leaves ``⊢ ¬A ⇒ ¬A`` — an identity
-      implication you close with ``implication_intro(¬A, ¬A) then P := ¬A ⊢ ¬A;
-      by P;``.
+      implication you close with ``implication_intro(¬A, ¬A) then hp := ¬A ⊢ ¬A;
+      by hp;``.
 
 6. Universal proof
 ==================

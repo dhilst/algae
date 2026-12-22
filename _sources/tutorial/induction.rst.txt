@@ -216,12 +216,12 @@ use an axiom's name as if it were a term and the checker stops you cold:
    import nat;
 
    lemma oops
-     ⊢ add_zero_left(0);   # error: `add_zero_left` is an axiom, not a term
+     ⊢ add_zero_left(0);   # error: unbound name `add_zero_left`
    proof
      by add_zero_left(0);
    qed;
 
-``verify`` rejects it with ``error: unbound name add_zero_left``: the
+``verify`` rejects it with ``unbound name `add_zero_left```: the
 proposition ``add_zero_left(0)`` is elaborated in the term namespace, and there's
 no *term* called ``add_zero_left`` — only a proof-namespace axiom. To talk about a
 fact inside a proposition you'd declare an operator, e.g. ``op even : Nat → Prop``.
